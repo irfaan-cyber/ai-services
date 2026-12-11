@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearflow AI — Automation that does the busywork for you</title>
+<meta name="description" content="Clearflow AI builds simple, AI-powered automations for businesses: capture leads from email, send invoices, track payments and keep your Google Sheets up to date automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. BASE
+   ========================================================= */
+:root{
+  --bg:#FAF8F4;
+  --surface:#FFFFFF;
+  --ink:#14213D;
+  --ink-soft:#4A5572;
+  --line:#E6E2D9;
+  --green:#0E9F6E;
+  --green-soft:#E3F6EE;
+  --amber:#F2A93B;
+  --amber-soft:#FDF1DD;
+  --blue:#3B6FE0;
+  --blue-soft:#E7EEFC;
+  --red-soft:#FCE9E7;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(20,33,61,.08);
+  --max:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;font-size:17px;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.container{width:min(var(--max),92%);margin:0 auto}
+section{padding:96px 0}
+.eyebrow{
+  display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--green);margin-bottom:14px;
+}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:16px}
+h3{font-size:20px;font-weight:700}
+.lead{font-size:19px;color:var(--ink-soft);max-width:640px}
+.center{text-align:center}
+.center .lead{margin:0 auto}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;
+  font-weight:700;font-size:16px;transition:transform .2s,box-shadow .2s,background .2s;
+}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,33,61,.25)}
+.btn-ghost{border:2px solid var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:#fff}
+
+/* =========================================================
+   2. NAVIGATION
+   ========================================================= */
+header{
+  position:sticky;top:0;z-index:50;background:rgba(250,248,244,.88);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo-mark{
+  width:34px;height:34px;border-radius:10px;background:var(--ink);position:relative;overflow:hidden;
+}
+.logo-mark::before,.logo-mark::after{
+  content:"";position:absolute;height:4px;border-radius:4px;background:var(--green);left:7px;
+}
+.logo-mark::before{top:11px;width:20px}
+.logo-mark::after{top:19px;width:13px;background:var(--amber)}
+.nav-links{display:flex;gap:32px;font-weight:600;font-size:15px;color:var(--ink-soft)}
+.nav-links a:hover{color:var(--ink)}
+.nav .btn{padding:11px 20px;font-size:15px}
+
+/* =========================================================
+   3. HERO
+   ========================================================= */
+.hero{padding:80px 0 96px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,62px);font-weight:800;margin-bottom:22px}
+.hero h1 .hl{
+  background:linear-gradient(transparent 62%,var(--amber-soft) 62%);padding:0 4px;
+}
+.hero .lead{margin-bottom:32px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-trust{display:flex;gap:26px;margin-top:36px;flex-wrap:wrap;color:var(--ink-soft);font-size:15px;font-weight:600}
+.hero-trust span::before{content:"✓";color:var(--green);font-weight:800;margin-right:8px}
+
+/* animated hero card */
+.hero-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:26px;position:relative;
+}
+.hero-card .label{font-size:13px;font-weight:700;color:var(--ink-soft);margin-bottom:16px;display:flex;justify-content:space-between}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--green)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,159,110,.5)}100%{box-shadow:0 0 0 10px rgba(14,159,110,0)}}
+.feed{display:flex;flex-direction:column;gap:12px}
+.feed-item{
+  display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;background:var(--bg);
+  opacity:0;transform:translateY(10px);animation:feedIn .6s forwards;
+}
+.feed-item:nth-child(1){animation-delay:.2s}
+.feed-item:nth-child(2){animation-delay:.9s}
+.feed-item:nth-child(3){animation-delay:1.6s}
+.feed-item:nth-child(4){animation-delay:2.3s}
+@keyframes feedIn{to{opacity:1;transform:none}}
+.icon{
+  flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+}
+.i-blue{background:var(--blue-soft)}
+.i-green{background:var(--green-soft)}
+.i-amber{background:var(--amber-soft)}
+.i-red{background:var(--red-soft)}
+.feed-item strong{display:block;font-size:15px}
+.feed-item small{color:var(--ink-soft);font-size:13px}
+.feed-item .time{margin-left:auto;font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.hero-badge{
+  position:absolute;bottom:-22px;left:-22px;background:var(--ink);color:#fff;border-radius:16px;
+  padding:14px 18px;font-size:14px;box-shadow:var(--shadow);
+}
+.hero-badge b{font-size:22px;display:block;color:var(--amber)}
+
+/* =========================================================
+   4. WHAT IS AUTOMATION (plain-language explainer)
+   ========================================================= */
+.explain{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.explain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
+.explain-card{padding:30px;border-radius:var(--radius);background:var(--bg);position:relative}
+.explain-card .num{
+  width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;
+  display:grid;place-items:center;margin-bottom:18px;
+}
+.explain-card p{color:var(--ink-soft);margin-top:8px}
+.analogy{
+  margin-top:40px;padding:22px 28px;border-radius:var(--radius);background:var(--amber-soft);
+  display:flex;gap:16px;align-items:center;font-size:17px;
+}
+.analogy span{font-size:28px}
+
+/* =========================================================
+   5. SERVICES
+   ========================================================= */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px}
+.service{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;
+  transition:transform .25s,box-shadow .25s;
+}
+.service:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.service .icon{margin-bottom:18px}
+.service p{color:var(--ink-soft);margin-top:8px;font-size:16px}
+
+/* =========================================================
+   6. WORKFLOWS
+   ========================================================= */
+.workflows{background:var(--ink);color:#fff}
+.workflows .eyebrow{color:var(--amber)}
+.workflows .lead{color:#B9C1D6}
+
+/* pure-CSS tabs */
+.tabs{margin-top:48px}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tab-labels{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.tab-labels label{
+  cursor:pointer;padding:12px 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);
+  font-weight:700;font-size:15px;color:#D5DAE7;transition:.2s;
+}
+.tab-labels label:hover{border-color:#fff;color:#fff}
+#tab-sales:checked ~ .tab-labels label[for="tab-sales"],
+#tab-invoice:checked ~ .tab-labels label[for="tab-invoice"],
+#tab-whatsapp:checked ~ .tab-labels label[for="tab-whatsapp"]{background:#fff;color:var(--ink);border-color:#fff}
+.panel{display:none}
+#tab-sales:checked ~ .panels .p-sales,
+#tab-invoice:checked ~ .panels .p-invoice,
+#tab-whatsapp:checked ~ .panels .p-whatsapp{display:block;animation:fade .45s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.wf-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.wf-head h3{font-size:26px}
+.wf-head p{color:#B9C1D6;max-width:560px;margin-top:6px}
+.who{display:flex;gap:16px;font-size:13px;font-weight:600;color:#B9C1D6}
+.who span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.ai{background:var(--green)}
+.dot.person{background:var(--amber)}
+
+/* steps */
+.steps{display:grid;gap:0;position:relative}
+.step{
+  display:grid;grid-template-columns:64px 1fr;gap:20px;position:relative;padding-bottom:22px;
+}
+.step:last-child{padding-bottom:0}
+.step-rail{display:flex;flex-direction:column;align-items:center}
+.step-icon{
+  width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:24px;
+  background:rgba(255,255,255,.08);border:2px solid var(--green);position:relative;z-index:1;
+}
+.step.person .step-icon{border-color:var(--amber)}
+.step-line{flex:1;width:2px;background:rgba(255,255,255,.15);position:relative;overflow:hidden;margin-top:4px}
+.step-line::after{
+  content:"";position:absolute;left:-2px;width:6px;height:18px;border-radius:6px;background:var(--green);
+  animation:travel 2.4s linear infinite;
+}
+.step.person .step-line::after{background:var(--amber)}
+@keyframes travel{from{top:-20px}to{top:100%}}
+.step:last-child .step-line{display:none}
+.step-body{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px 22px;
+}
+.step-body .tag{
+  display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;background:rgba(14,159,110,.2);color:#6FE0B6;margin-bottom:8px;
+}
+.step.person .tag{background:rgba(242,169,59,.2);color:#FFC977}
+.step-body h4{font-size:18px;margin-bottom:4px}
+.step-body p{color:#C3CADB;font-size:15.5px}
+.step-body .example{
+  margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.25);
+  font-size:14px;color:#E4E8F1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55;
+}
+.step-body .example b{color:#FFC977;font-weight:600}
+
+/* layout of workflow panel: steps + sheet */
+.wf-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+.sticky{position:sticky;top:100px}
+
+/* mock Google Sheet */
+.sheet{background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.sheet-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E4E4E4;font-size:14px;font-weight:700}
+.sheet-top .gs{
+  width:22px;height:28px;border-radius:3px;background:#0F9D58;position:relative;
+}
+.sheet-top .gs::after{content:"";position:absolute;inset:9px 5px 6px;border:2px solid #fff;border-radius:1px}
+.sheet-top small{margin-left:auto;color:#0F9D58;font-weight:600;font-size:12px}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}
+.sheet th{background:#F3F4F6;text-align:left;padding:9px 10px;font-weight:700;color:#5F6368;border-bottom:1px solid #E4E4E4}
+.sheet td{padding:10px;border-bottom:1px solid #F0F0F0;white-space:nowrap}
+.sheet tr.new td{animation:rowFlash 3s ease-in-out infinite}
+@keyframes rowFlash{0%,100%{background:#fff}50%{background:#E8F7EF}}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pill.new{background:var(--blue-soft);color:var(--blue)}
+.pill.hot{background:var(--red-soft);color:#C2412D}
+.pill.sent{background:var(--amber-soft);color:#A8640B}
+.pill.check{background:#EFE7FD;color:#6A3FD0}
+.pill.paid{background:var(--green-soft);color:#08774F}
+.sheet-note{font-size:13px;color:#B9C1D6;margin-top:14px;text-align:center}
+.paid-flip{position:relative;display:inline-block;width:106px;height:22px}
+.paid-flip .pill{position:absolute;left:0;top:0}
+.paid-flip .a{animation:swapA 6s infinite}
+.paid-flip .b{animation:swapB 6s infinite}
+@keyframes swapA{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes swapB{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+
+/* WhatsApp phone mock */
+.phone{width:min(340px,100%);margin:0 auto;background:#0B141A;border-radius:34px;padding:10px;
+  box-shadow:0 25px 50px rgba(0,0,0,.4),0 0 0 2px rgba(255,255,255,.08);animation:bob 6s ease-in-out infinite}
+.wa-top{display:flex;align-items:center;gap:10px;background:#075E54;color:#fff;padding:14px 14px;border-radius:26px 26px 0 0}
+.wa-avatar{width:36px;height:36px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-weight:800;font-size:15px;color:#075E54}
+.wa-top strong{font-size:14.5px;display:block;line-height:1.2}
+.wa-top small{font-size:11.5px;color:#BDE8DF}
+.wa-top .verified{color:#25D366;font-size:13px}
+.wa-chat{background:#ECE5DD;background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:14px 14px;
+  padding:14px 10px;display:flex;flex-direction:column;gap:8px;min-height:430px;border-radius:0 0 26px 26px}
+.msg{max-width:84%;padding:8px 11px 6px;border-radius:10px;font-size:13.5px;line-height:1.45;color:#111B21;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);opacity:0;transform:translateY(8px) scale(.97);animation:msgIn .45s forwards}
+.msg.in{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+.msg.out{background:#D9FDD3;align-self:flex-end;border-top-right-radius:2px}
+.msg small{display:block;text-align:right;font-size:10.5px;color:#667781;margin-top:2px}
+.msg.out small::after{content:" ✓✓";color:#53BDEB}
+.msg .bot{display:block;font-size:10.5px;font-weight:700;color:#0E9F6E;margin-bottom:2px}
+.msg .btns{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.msg .btns span{flex:1;text-align:center;background:#fff;border-radius:8px;padding:5px 6px;color:#027EB5;font-weight:600;font-size:12.5px;white-space:nowrap}
+.msg.sys{align-self:center;background:#FFF5C4;font-size:12px;color:#54656F;text-align:center}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:4px;opacity:0;animation:msgIn .3s forwards,fadeOut .3s forwards}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9AA5AC;animation:dotUp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes msgIn{to{opacity:1;transform:none}}
+@keyframes fadeOut{to{opacity:0;height:0;padding:0;margin:-4px 0}}
+@keyframes dotUp{50%{transform:translateY(-4px)}}
+.wa-chat>*:nth-child(1){animation-delay:.3s}
+.wa-chat>.typing:nth-child(2){animation-delay:.9s,1.9s}
+.wa-chat>*:nth-child(3){animation-delay:2s}
+.wa-chat>*:nth-child(4){animation-delay:3.4s}
+.wa-chat>.typing:nth-child(5){animation-delay:4.1s,5s}
+.wa-chat>*:nth-child(6){animation-delay:5.1s}
+.wa-chat>*:nth-child(7){animation-delay:6.4s}
+.wa-chat>*:nth-child(8){animation-delay:7.4s}
+.wa-sheet{margin-top:18px}
+.wa-sheet td,.wa-sheet th{font-size:12px;padding:8px}
+
+/* =========================================================
+   7. BENEFITS
+   ========================================================= */
+.benefit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:52px}
+.benefit{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.benefit .big{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--green)}
+.benefit h3{margin:4px 0 8px;font-size:18px}
+.benefit p{color:var(--ink-soft);font-size:15.5px}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+.compare-col{border-radius:var(--radius);padding:30px}
+.compare-col.before{background:var(--red-soft)}
+.compare-col.after{background:var(--green-soft)}
+.compare-col h3{margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.compare-col ul{list-style:none;display:grid;gap:12px}
+.compare-col li{display:flex;gap:12px;font-size:16px}
+.compare-col.before li::before{content:"✕";color:#C2412D;font-weight:800}
+.compare-col.after li::before{content:"✓";color:var(--green);font-weight:800}
+.fine{font-size:13px;color:var(--ink-soft);margin-top:18px;text-align:center}
+
+/* =========================================================
+   8. PROCESS
+   ========================================================= */
+.process{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.process-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:52px;counter-reset:p}
+.process-item{padding-top:24px;border-top:3px solid var(--ink);counter-increment:p}
+.process-item::before{content:"0" counter(p);font-weight:800;font-size:14px;color:var(--green);display:block;margin-bottom:8px}
+.process-item p{color:var(--ink-soft);font-size:15.5px;margin-top:6px}
+
+/* =========================================================
+   9. FAQ
+   ========================================================= */
+.faq-list{max-width:780px;margin:48px auto 0;display:grid;gap:12px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--green);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--ink-soft);margin-top:12px}
+
+/* =========================================================
+   10. CTA + FOOTER
+   ========================================================= */
+.cta-box{
+  background:var(--ink);color:#fff;border-radius:28px;padding:64px;display:grid;
+  grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative;overflow:hidden;
+}
+.cta-box::after{
+  content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(14,159,110,.45),transparent 70%);
+}
+.cta-box h2{color:#fff}
+.cta-box p{color:#B9C1D6;font-size:18px}
+.form{display:grid;gap:12px;position:relative;z-index:1}
+.form input,.form select{
+  width:100%;padding:15px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;
+}
+.form input::placeholder{color:#9AA4BD}
+.form select option{color:var(--ink)}
+.form .btn{justify-content:center;background:var(--amber);color:var(--ink);border:none;cursor:pointer;font-family:inherit}
+.form .btn:hover{transform:translateY(-2px)}
+
+footer{padding:40px 0;color:var(--ink-soft);font-size:14px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+
+/* =========================================================
+   11. RESPONSIVE
+   ========================================================= */
+@media (max-width:980px){
+  .hero-grid,.wf-grid,.cta-box{grid-template-columns:1fr}
+  .sticky{position:static}
+  .explain-grid,.services-grid{grid-template-columns:1fr 1fr}
+  .benefit-grid,.process-row{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .hero-badge{left:12px}
+}
+@media (max-width:640px){
+  section{padding:72px 0}
+  .explain-grid,.services-grid,.benefit-grid,.process-row,.compare{grid-template-columns:1fr}
+  .cta-box{padding:36px 24px}
+  .step{grid-template-columns:48px 1fr;gap:14px}
+  .step-icon{width:46px;height:46px;font-size:20px}
+  .sheet{overflow-x:auto}
+}
+/* =========================================================
+   12. TECH BACKGROUND (fixed, behind the whole page)
+   ========================================================= */
+.bg-tech{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:radial-gradient(1200px 600px at 80% -10%,#E6EEFF 0%,transparent 60%),
+             radial-gradient(900px 500px at -10% 30%,#E2F6EE 0%,transparent 60%),var(--bg)}
+/* moving grid */
+.bg-grid{position:absolute;inset:-80px;
+  background-image:linear-gradient(rgba(20,33,61,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(20,33,61,.055) 1px,transparent 1px);
+  background-size:56px 56px;animation:gridMove 18s linear infinite;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%);
+          mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 80%)}
+@keyframes gridMove{to{transform:translate(56px,56px)}}
+/* glowing orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.orb.o1{width:420px;height:420px;background:#7FB2FF;top:-120px;right:-80px;animation:float1 16s ease-in-out infinite}
+.orb.o2{width:360px;height:360px;background:#6FE0B6;bottom:-100px;left:-100px;animation:float2 20s ease-in-out infinite}
+.orb.o3{width:260px;height:260px;background:#FFD08A;top:45%;left:55%;opacity:.35;animation:float3 24s ease-in-out infinite}
+@keyframes float1{50%{transform:translate(-120px,140px) scale(1.15)}}
+@keyframes float2{50%{transform:translate(160px,-120px) scale(1.1)}}
+@keyframes float3{50%{transform:translate(-200px,-80px) scale(.85)}}
+/* circuit lines */
+.circuit{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.circuit .trace{fill:none;stroke:rgba(20,33,61,.12);stroke-width:1.5}
+.circuit .pulse{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:60 1400;animation:pulseRun 6s linear infinite}
+.circuit .pulse.g{stroke:var(--green)}
+.circuit .pulse.b{stroke:var(--blue);animation-delay:-2s;animation-duration:8s}
+.circuit .pulse.a{stroke:var(--amber);animation-delay:-4s;animation-duration:7s}
+@keyframes pulseRun{from{stroke-dashoffset:1460}to{stroke-dashoffset:0}}
+.circuit .node{fill:var(--bg);stroke:rgba(20,33,61,.25);stroke-width:1.5}
+
+/* glassy light sections so the background shows through */
+header{background:rgba(250,248,244,.7)}
+.explain,.process{background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.service,.benefit,details,.explain-card{background:rgba(255,255,255,.78);backdrop-filter:blur(8px)}
+.explain-card{background:rgba(250,248,244,.85)}
+
+/* =========================================================
+   13. DARK WORKFLOW SECTION: grid + glow
+   ========================================================= */
+.workflows{position:relative;overflow:hidden;
+  background:radial-gradient(800px 400px at 90% 0%,rgba(59,111,224,.35),transparent 60%),
+             radial-gradient(700px 400px at 0% 100%,rgba(14,159,110,.3),transparent 60%),var(--ink)}
+.workflows::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;animation:gridMove 14s linear infinite reverse;
+  -webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.workflows::after{content:"";position:absolute;left:0;right:0;height:140px;top:-140px;
+  background:linear-gradient(transparent,rgba(111,224,182,.08),transparent);animation:scan 7s linear infinite}
+@keyframes scan{to{top:100%}}
+.workflows .container{position:relative;z-index:1}
+.step-icon{transition:transform .3s,box-shadow .3s}
+.step:hover .step-icon{transform:scale(1.08);box-shadow:0 0 0 6px rgba(14,159,110,.18),0 0 24px rgba(14,159,110,.5)}
+.step.person:hover .step-icon{box-shadow:0 0 0 6px rgba(242,169,59,.18),0 0 24px rgba(242,169,59,.5)}
+.step-body{transition:transform .3s,border-color .3s,background .3s}
+.step:hover .step-body{transform:translateX(6px);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.09)}
+.sheet{animation:bob 6s ease-in-out infinite}
+
+/* =========================================================
+   14. CSS ANIMATIONS
+   ========================================================= */
+/* hero entrance */
+.hero-grid>div:first-child>*{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.hero-grid>div:first-child>*:nth-child(1){animation-delay:.05s}
+.hero-grid>div:first-child>*:nth-child(2){animation-delay:.18s}
+.hero-grid>div:first-child>*:nth-child(3){animation-delay:.32s}
+.hero-grid>div:first-child>*:nth-child(4){animation-delay:.46s}
+.hero-grid>div:first-child>*:nth-child(5){animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* shimmering gradient on the highlighted headline words */
+.hero h1 .hl{background:linear-gradient(90deg,var(--green),var(--blue),#8A5CF6,var(--green));
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 6s linear infinite;padding:0}
+@keyframes shimmer{to{background-position:300% 0}}
+
+/* floating hero card with glowing animated border */
+.hero-card{animation:cardIn 1s .3s cubic-bezier(.2,.7,.2,1) both,bob 7s 1.3s ease-in-out infinite;isolation:isolate}
+.hero-card::before{content:"";position:absolute;inset:-2px;border-radius:26px;z-index:-1;
+  background:conic-gradient(from var(--ang),var(--green),var(--blue),var(--amber),var(--green));
+  animation:spin 6s linear infinite;opacity:.85}
+.hero-card::after{content:"";position:absolute;inset:0;border-radius:24px;background:var(--surface);z-index:-1}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.hero-badge{animation:bob 5s ease-in-out infinite reverse;left:auto;right:-22px;bottom:-30px}
+@media (max-width:980px){.hero-badge{right:12px}}
+
+/* animated logo */
+.logo-mark::before{animation:bar1 2.4s ease-in-out infinite}
+.logo-mark::after{animation:bar2 2.4s ease-in-out infinite}
+@keyframes bar1{50%{width:12px}}
+@keyframes bar2{50%{width:20px}}
+
+/* glowing primary button */
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);
+  animation:sheen 3.5s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-60%}100%{left:130%}}
+
+/* service cards: gradient border + icon bounce on hover */
+.service{position:relative}
+.service::before{content:"";position:absolute;inset:-1px;border-radius:var(--radius);padding:1.5px;
+  background:linear-gradient(135deg,var(--green),var(--blue),var(--amber));opacity:0;transition:opacity .3s;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.service:hover::before{opacity:1}
+.service:hover .icon{animation:wiggle .6s ease}
+@keyframes wiggle{30%{transform:rotate(-10deg) scale(1.1)}60%{transform:rotate(8deg) scale(1.1)}}
+.benefit{transition:transform .3s,box-shadow .3s}
+.benefit:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.benefit .big{display:inline-block;animation:bob 4s ease-in-out infinite}
+.benefit:nth-child(2) .big{animation-delay:-1s}
+.benefit:nth-child(3) .big{animation-delay:-2s}
+.benefit:nth-child(4) .big{animation-delay:-3s}
+
+/* process: line fills in on hover */
+.process-item{position:relative;border-top-color:var(--line)}
+.process-item::after{content:"";position:absolute;top:-3px;left:0;height:3px;width:30%;background:var(--ink);transition:width .5s}
+.process-item:hover::after{width:100%;background:var(--green)}
+
+/* CTA glow pulses */
+.cta-box::after{animation:glow 6s ease-in-out infinite}
+.cta-box::before{content:"";position:absolute;left:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,111,224,.45),transparent 70%);animation:glow 8s ease-in-out infinite reverse}
+@keyframes glow{50%{transform:scale(1.35) translate(-20px,20px);opacity:.6}}
+
+/* reveal sections as you scroll (pure CSS, modern browsers) */
+@supports (animation-timeline:view()){
+  .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+}
+
+@media (max-width:640px){.orb{filter:blur(50px);opacity:.4}.circuit{opacity:.3}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .feed-item,.hero-grid>div:first-child>*{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= ANIMATED TECH BACKGROUND ================= -->
+<div class="bg-tech" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <svg class="circuit" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <path class="trace" d="M0 180 H260 L320 240 H560 L620 180 H900"/>
+    <path class="trace" d="M1440 120 H1180 L1120 180 H980 L940 140 H860"/>
+    <path class="trace" d="M0 640 H180 L240 580 H420 L480 640 H700 L760 700 H980"/>
+    <path class="trace" d="M1440 560 H1260 L1200 620 H1060 L1000 560 H880 L820 500 H700"/>
+    <path class="trace" d="M720 0 V90 L780 150 V300"/>
+    <path class="trace" d="M300 900 V780 L360 720 V640"/>
+    <path class="trace" d="M1180 900 V800 L1120 740 V620"/>
+    <path class="pulse g" d="M0 180 H260 L320 240 H560 L620 180 H900"/>
+    <path class="pulse b" d="M1440 560 H1260 L1200 620 H1060 L1000 560 H880 L820 500 H700"/>
+    <path class="pulse a" d="M0 640 H180 L240 580 H420 L480 640 H700 L760 700 H980"/>
+    <path class="pulse b" d="M1440 120 H1180 L1120 180 H980 L940 140 H860"/>
+    <path class="pulse g" d="M1180 900 V800 L1120 740 V620"/>
+    <circle class="node" cx="900" cy="180" r="5"/><circle class="node" cx="860" cy="140" r="5"/>
+    <circle class="node" cx="980" cy="700" r="5"/><circle class="node" cx="700" cy="500" r="5"/>
+    <circle class="node" cx="780" cy="300" r="5"/><circle class="node" cx="360" cy="640" r="5"/>
+    <circle class="node" cx="1120" cy="620" r="5"/><circle class="node" cx="320" cy="240" r="4"/>
+    <circle class="node" cx="1200" cy="620" r="4"/><circle class="node" cx="240" cy="580" r="4"/>
+  </svg>
+</div>
+
+<!-- ================= NAV ================= -->
+<header>
+  <div class="container nav">
+    <a href="#" class="logo"><span class="logo-mark"></span>Clearflow AI</a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#services">Services</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#benefits">Benefits</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#contact" class="btn btn-primary">Book a free call</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">AI automation for growing businesses</span>
+      <h1>Let AI handle the <span class="hl">repetitive work</span>. Your team handles the rest.</h1>
+      <p class="lead">We set up smart "digital assistants" that read your emails, save your leads, send your invoices and keep your Google Sheets up to date, automatically, around the clock. No technical knowledge needed.</p>
+      <div class="hero-ctas">
+        <a href="#workflows" class="btn btn-primary">See it in action →</a>
+        <a href="#contact" class="btn btn-ghost">Talk to us</a>
+      </div>
+      <div class="hero-trust">
+        <span>Works with Gmail, Outlook &amp; WhatsApp</span>
+        <span>Uses your Google Sheets</span>
+        <span>Set up for you</span>
+      </div>
+    </div>
+
+    <div class="hero-card" aria-label="Example of automation activity">
+      <div class="label">Today's automation activity <span class="live">Live</span></div>
+      <div class="feed">
+        <div class="feed-item">
+          <div class="icon i-blue">📩</div>
+          <div><strong>New enquiry from Sarah M.</strong><small>Lead saved to Google Sheet</small></div>
+          <span class="time">09:14</span>
+        </div>
+        <div class="feed-item">
+          <div class="icon i-amber">🧾</div>
+          <div><strong>Invoice #1042 sent</strong><small>Emailed to client with payment details</small></div>
+          <span class="time">10:02</span>
+        </div>
+        <div class="feed-item">
+          <div class="icon i-red">🔔</div>
+          <div><strong>Payment confirmation received</strong><small>Accounts team notified, ref. TRX-88213</small></div>
+          <span class="time">11:37</span>
+        </div>
+        <div class="feed-item">
+          <div class="icon i-green">✅</div>
+          <div><strong>Invoice #1042 marked as paid</strong><small>Google Sheet updated by staff</small></div>
+          <span class="time">11:52</span>
+        </div>
+      </div>
+      <div class="hero-badge"><b>Hours back</b>every single week</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT IS IT ================= -->
+<section class="explain" id="how">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Automation, explained simply</span>
+      <h2>What does "AI automation" actually mean?</h2>
+      <p class="lead">It's a set of rules that runs on its own. When something happens, the AI does the next step for you, the same way every time.</p>
+    </div>
+    <div class="explain-grid">
+      <div class="explain-card reveal">
+        <div class="num">1</div>
+        <h3>Something happens</h3>
+        <p>An email arrives, a form is filled in, or a sale is closed. This is the "trigger".</p>
+      </div>
+      <div class="explain-card reveal">
+        <div class="num">2</div>
+        <h3>The AI understands it</h3>
+        <p>It reads the message like a person would and pulls out the important details: name, phone, amount, reference.</p>
+      </div>
+      <div class="explain-card reveal">
+        <div class="num">3</div>
+        <h3>The work gets done</h3>
+        <p>It saves the details, sends the email, updates the sheet or alerts the right person, in seconds.</p>
+      </div>
+    </div>
+    <div class="analogy reveal">
+      <span>💡</span>
+      <p><strong>Think of it like a very reliable new assistant</strong> who never sleeps, never forgets a step, and always asks a human before doing anything important.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section id="services">
+  <div class="container">
+    <span class="eyebrow">What we do</span>
+    <h2>Services built around your day-to-day</h2>
+    <p class="lead">We look at how your business runs today, find the tasks that eat up your time, and automate them using tools you already use.</p>
+
+    <div class="services-grid">
+      <div class="service reveal">
+        <div class="icon i-blue">📥</div>
+        <h3>Lead capture</h3>
+        <p>Every enquiry email is read, sorted and saved to your lead list. Nothing gets lost in the inbox.</p>
+      </div>
+      <div class="service reveal">
+        <div class="icon i-amber">🧾</div>
+        <h3>Invoicing</h3>
+        <p>Invoices are created from your sales records and emailed to clients with clear payment instructions.</p>
+      </div>
+      <div class="service reveal">
+        <div class="icon i-green">💳</div>
+        <h3>Payment tracking</h3>
+        <p>When a client says "I've paid", your team is alerted with the reference so they can verify it fast.</p>
+      </div>
+      <div class="service reveal">
+        <div class="icon i-green">💬</div>
+        <h3>WhatsApp Business automation</h3>
+        <p>An AI assistant on your WhatsApp that answers questions, takes bookings and orders, and sends reminders 24/7.</p>
+      </div>
+      <div class="service reveal">
+        <div class="icon i-blue">📊</div>
+        <h3>Reports &amp; dashboards</h3>
+        <p>Weekly summaries of new leads, unpaid invoices and sales, sent straight to your inbox.</p>
+      </div>
+      <div class="service reveal">
+        <div class="icon i-green">🤝</div>
+        <h3>Setup, training &amp; support</h3>
+        <p>We build it, show your team how it works in plain language, and stay on hand if anything changes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORKFLOWS ================= -->
+<section class="workflows" id="workflows">
+  <div class="container">
+    <span class="eyebrow">Real workflows, step by step</span>
+    <h2>See exactly how it works</h2>
+    <p class="lead">Pick a workflow below. Green steps are done automatically by AI. Amber steps are where a person on your team stays in control.</p>
+
+    <div class="tabs">
+      <input type="radio" name="wf" id="tab-sales" checked>
+      <input type="radio" name="wf" id="tab-invoice">
+      <input type="radio" name="wf" id="tab-whatsapp">
+      <div class="tab-labels">
+        <label for="tab-sales">📩 Sales &amp; Marketing: Email to Lead</label>
+        <label for="tab-invoice">🧾 Invoice to Payment</label>
+        <label for="tab-whatsapp">💬 WhatsApp Business</label>
+      </div>
+
+      <div class="panels">
+
+        <!-- ---------- WORKFLOW 1 ---------- -->
+        <div class="panel p-sales">
+          <div class="wf-head">
+            <div>
+              <h3>From a new email to a saved lead in seconds</h3>
+              <p>Every time a potential customer emails you, they're captured, organised and followed up, even at 2am on a Sunday.</p>
+            </div>
+            <div class="who"><span><i class="dot ai"></i>Automatic (AI)</span><span><i class="dot person"></i>Your team</span></div>
+          </div>
+
+          <div class="wf-grid">
+            <div class="steps">
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">📩</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Trigger</span>
+                  <h4>A new email arrives</h4>
+                  <p>A potential customer writes to your sales or info inbox, or fills in your website contact form.</p>
+                  <div class="example">From: sarah@brightcafe.com<br>"Hi, we're a café with 3 branches and would like a quote for 200 units. Call me on 5712 3456."</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🤖</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">AI reads it</span>
+                  <h4>AI understands the message</h4>
+                  <p>It works out whether this is a real sales enquiry (not spam or a newsletter) and picks out the key details.</p>
+                  <div class="example">Name: <b>Sarah M.</b> · Company: <b>Bright Café</b><br>Phone: <b>5712 3456</b> · Interest: <b>Quote, 200 units</b><br>Priority: <b>High</b></div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">📊</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Saved</span>
+                  <h4>Lead added to your Google Sheet</h4>
+                  <p>A new row appears in your lead list with all the details, the date and a link back to the original email.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">✉️</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Auto-reply</span>
+                  <h4>The customer gets a friendly reply</h4>
+                  <p>A personalised "thanks, we've got your request" email goes out instantly, so they know they've been heard.</p>
+                </div>
+              </div>
+              <div class="step person">
+                <div class="step-rail"><div class="step-icon">🔔</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Your team</span>
+                  <h4>Sales team is notified and follows up</h4>
+                  <p>The right salesperson gets an alert with a one-line summary. Hot leads are flagged so they're called first.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky">
+              <div class="sheet">
+                <div class="sheet-top"><span class="gs"></span>Leads 2026 <small>● Updated automatically</small></div>
+                <table>
+                  <thead><tr><th>Date</th><th>Name</th><th>Company</th><th>Interest</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr class="new"><td>10 Dec</td><td>Sarah M.</td><td>Bright Café</td><td>Quote, 200 units</td><td><span class="pill hot">Hot lead</span></td></tr>
+                    <tr><td>10 Dec</td><td>Kevin L.</td><td>Island Motors</td><td>Demo request</td><td><span class="pill new">New</span></td></tr>
+                    <tr><td>09 Dec</td><td>Priya D.</td><td>Lotus Spa</td><td>Pricing info</td><td><span class="pill sent">Contacted</span></td></tr>
+                    <tr><td>09 Dec</td><td>Marc T.</td><td>Coral Build</td><td>Partnership</td><td><span class="pill paid">Won</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="sheet-note">The highlighted row was just added by the automation. Nobody typed it in.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- WORKFLOW 2 ---------- -->
+        <div class="panel p-invoice">
+          <div class="wf-head">
+            <div>
+              <h3>From invoice to "Paid", with your team in control</h3>
+              <p>Invoices go out on time, payment confirmations never get buried, and your records stay accurate. A person always checks the bank before anything is marked as paid.</p>
+            </div>
+            <div class="who"><span><i class="dot ai"></i>Automatic (AI)</span><span><i class="dot person"></i>Your team</span></div>
+          </div>
+
+          <div class="wf-grid">
+            <div class="steps">
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🛒</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Trigger</span>
+                  <h4>A sale is recorded</h4>
+                  <p>A new sale is added to your sales Google Sheet (or marked as "Won" in your lead list).</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🧾</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Invoice created</span>
+                  <h4>The invoice is generated</h4>
+                  <p>A professional invoice is created with your logo, the client's details, the amount and a unique invoice number.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">📤</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Sent</span>
+                  <h4>Invoice emailed to the client</h4>
+                  <p>The client receives the invoice with clear payment instructions: bank details or a payment link, plus the reference to use.</p>
+                  <div class="example">"Please find attached invoice <b>#1042</b> for <b>Rs 48,000</b>. When paying, please use reference <b>INV-1042</b>."</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">💳</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Client pays</span>
+                  <h4>The client pays and emails to confirm</h4>
+                  <p>After paying, the client replies with a confirmation and their transaction reference.</p>
+                  <div class="example">"Hello, payment done for invoice 1042. Bank ref: <b>TRX-88213</b>."</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🤖</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">AI reads it</span>
+                  <h4>AI spots the payment confirmation</h4>
+                  <p>It recognises this as a payment email, matches it to invoice #1042 and pulls out the reference number. The sheet status changes to "Check payment".</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🔔</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Staff alerted</span>
+                  <h4>Your accounts team is notified</h4>
+                  <p>A message is sent to the right person by email, WhatsApp or Slack with everything they need to check.</p>
+                  <div class="example">🔔 Please verify payment<br>Client: <b>Bright Café</b> · Invoice <b>#1042</b><br>Amount: <b>Rs 48,000</b> · Ref: <b>TRX-88213</b></div>
+                </div>
+              </div>
+              <div class="step person">
+                <div class="step-rail"><div class="step-icon">🏦</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Your team</span>
+                  <h4>Staff checks the bank account</h4>
+                  <p>A team member logs into the bank and confirms the money has arrived using the reference. A human stays in charge of your money.</p>
+                </div>
+              </div>
+              <div class="step person">
+                <div class="step-rail"><div class="step-icon">✅</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Your team</span>
+                  <h4>Sale is marked as "Paid" in Google Sheets</h4>
+                  <p>The staff member updates the status to "Paid". Optionally, a thank-you receipt is then sent to the client automatically.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky">
+              <div class="sheet">
+                <div class="sheet-top"><span class="gs"></span>Sales &amp; Invoices <small>● Always up to date</small></div>
+                <table>
+                  <thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Ref.</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr class="new"><td>#1042</td><td>Bright Café</td><td>Rs 48,000</td><td>TRX-88213</td>
+                      <td><span class="paid-flip"><span class="pill check a">Check payment</span><span class="pill paid b">Paid ✓</span></span></td></tr>
+                    <tr><td>#1041</td><td>Island Motors</td><td>Rs 22,500</td><td>n/a</td><td><span class="pill sent">Invoice sent</span></td></tr>
+                    <tr><td>#1040</td><td>Lotus Spa</td><td>Rs 15,000</td><td>TRX-87990</td><td><span class="pill paid">Paid ✓</span></td></tr>
+                    <tr><td>#1039</td><td>Coral Build</td><td>Rs 96,000</td><td>TRX-87512</td><td><span class="pill paid">Paid ✓</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="sheet-note">Watch invoice #1042 move from "Check payment" to "Paid" once staff confirm it.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- WORKFLOW 3: WHATSAPP ---------- -->
+        <div class="panel p-whatsapp">
+          <div class="wf-head">
+            <div>
+              <h3>Your WhatsApp Business that answers 24/7</h3>
+              <p>Customers love WhatsApp. Our AI assistant replies instantly, answers common questions, takes bookings and orders, saves every contact to your Google Sheet, and hands over to your team whenever a human touch is needed.</p>
+            </div>
+            <div class="who"><span><i class="dot ai"></i>Automatic (AI)</span><span><i class="dot person"></i>Your team</span></div>
+          </div>
+
+          <div class="wf-grid">
+            <div class="steps">
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">💬</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Trigger</span>
+                  <h4>A customer messages you on WhatsApp</h4>
+                  <p>They tap your "Chat with us" button, scan a QR code in your shop, or reply to one of your campaigns. Any time of day or night.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🤖</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Instant reply</span>
+                  <h4>AI replies in seconds, in their language</h4>
+                  <p>It understands the question, whether written in English, French or Creole, and answers using your own prices, opening hours, products and policies.</p>
+                  <div class="example">"Do you deliver to Curepipe?"<br>→ "Yes! Delivery to Curepipe is <b>free</b> on orders above <b>Rs 2,000</b> 🚚"</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">🛍️</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Takes action</span>
+                  <h4>Shares the catalogue, takes orders and bookings</h4>
+                  <p>Customers can browse products, pick a time slot or place an order with quick-reply buttons, all without leaving the chat.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">📊</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Saved</span>
+                  <h4>Contact and request saved to Google Sheets</h4>
+                  <p>Name, number, what they asked for and the outcome are added as a new row, so your sales list grows on its own.</p>
+                </div>
+              </div>
+              <div class="step person">
+                <div class="step-rail"><div class="step-icon">🙋</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Your team</span>
+                  <h4>Smooth hand-over to a real person</h4>
+                  <p>For complaints, large orders or anything unusual, the AI passes the chat to your staff with a short summary, so the customer never has to repeat themselves.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-rail"><div class="step-icon">⏰</div><div class="step-line"></div></div>
+                <div class="step-body">
+                  <span class="tag">Follow-up</span>
+                  <h4>Automatic reminders and updates</h4>
+                  <p>Appointment reminders, "your order is on the way", invoice and payment reminders, and thank-you messages go out automatically on WhatsApp.</p>
+                  <div class="example">⏰ "Hi Aisha, a reminder of your appointment <b>tomorrow at 10:00</b>. Reply <b>1</b> to confirm or <b>2</b> to reschedule."</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sticky">
+              <div class="phone" aria-label="Example WhatsApp conversation with the AI assistant">
+                <div class="wa-top">
+                  <div class="wa-avatar">B</div>
+                  <div><strong>Bloom Beauty Salon <span class="verified">✔</span></strong><small>Business account · replies instantly</small></div>
+                </div>
+                <div class="wa-chat">
+                  <div class="msg in">Hi! Do you have a slot for a haircut this Saturday? 💇‍♀️<small>19:42</small></div>
+                  <div class="typing"><i></i><i></i><i></i></div>
+                  <div class="msg out"><span class="bot">🤖 Bloom assistant</span>Hi Aisha 👋 Yes! Here are Saturday's free slots. Which suits you best?
+                    <div class="btns"><span>10:00</span><span>13:30</span><span>16:00</span></div><small>19:42</small></div>
+                  <div class="msg in">10:00 please 🙏<small>19:43</small></div>
+                  <div class="typing"><i></i><i></i><i></i></div>
+                  <div class="msg out"><span class="bot">🤖 Bloom assistant</span>Booked! ✅ Haircut, Sat 10:00 with Nadia. Price: Rs 800. We'll remind you the day before.<small>19:43</small></div>
+                  <div class="msg sys">📊 Booking saved to Google Sheet</div>
+                  <div class="msg sys">🔔 Nadia notified of new booking</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BENEFITS ================= -->
+<section id="benefits">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Why businesses automate</span>
+      <h2>What your business gains</h2>
+      <p class="lead">Automation isn't about replacing people. It's about freeing them from copy-paste work so they can focus on customers and growth.</p>
+    </div>
+
+    <div class="benefit-grid">
+      <div class="benefit reveal">
+        <div class="big">⏱</div>
+        <h3>Save hours every week</h3>
+        <p>No more copying emails into spreadsheets or chasing paperwork. Your team gets that time back.</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="big">⚡</div>
+        <h3>Reply to leads faster</h3>
+        <p>Customers hear back in seconds, not days. Fast replies win more deals.</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="big">💰</div>
+        <h3>Get paid sooner</h3>
+        <p>Invoices go out the same day, and payment confirmations are acted on straight away.</p>
+      </div>
+      <div class="benefit reveal">
+        <div class="big">🎯</div>
+        <h3>Fewer mistakes</h3>
+        <p>No typos, no missed emails, no forgotten invoices. The process runs the same way every time.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col before reveal">
+        <h3>😩 Without automation</h3>
+        <ul>
+          <li>Leads sit unread in a busy inbox</li>
+          <li>Details copied by hand into spreadsheets</li>
+          <li>Invoices sent late or forgotten</li>
+          <li>"Did they pay?" means digging through emails</li>
+          <li>Records are out of date and hard to trust</li>
+        </ul>
+      </div>
+      <div class="compare-col after reveal">
+        <h3>😌 With Clearflow AI</h3>
+        <ul>
+          <li>Every lead captured and followed up</li>
+          <li>Google Sheets update themselves</li>
+          <li>Invoices sent on time, every time</li>
+          <li>Staff alerted with the payment reference</li>
+          <li>One clear, accurate view of sales and payments</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROCESS ================= -->
+<section class="process">
+  <div class="container">
+    <span class="eyebrow">Getting started</span>
+    <h2>Up and running in four simple steps</h2>
+    <div class="process-row">
+      <div class="process-item reveal">
+        <h3>Free discovery call</h3>
+        <p>We chat about your business and the tasks that slow your team down.</p>
+      </div>
+      <div class="process-item reveal">
+        <h3>Clear plan &amp; price</h3>
+        <p>You get a simple plan showing what we'll automate and what it costs. No jargon.</p>
+      </div>
+      <div class="process-item reveal">
+        <h3>We build &amp; test</h3>
+        <p>We set everything up on your email and Google Sheets and test it with real examples.</p>
+      </div>
+      <div class="process-item reveal">
+        <h3>Train &amp; support</h3>
+        <p>We walk your team through it and stay on hand to tweak things as you grow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="container">
+    <div class="center">
+      <span class="eyebrow">Questions</span>
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="faq-list">
+      <details open>
+        <summary>Do I need any technical knowledge?</summary>
+        <p>Not at all. We build and maintain everything. Your team keeps using email and Google Sheets exactly as they do today. The automation simply works in the background.</p>
+      </details>
+      <details>
+        <summary>Will AI make decisions about our money?</summary>
+        <p>No. In our payment workflow the AI only reads emails and alerts your staff. A real person always checks the bank account and marks the invoice as paid.</p>
+      </details>
+      <details>
+        <summary>Which tools does it work with?</summary>
+        <p>Gmail, Outlook, Google Sheets, Google Drive, WhatsApp, Slack and many accounting and CRM tools. If you use something else, just ask.</p>
+      </details>
+      <details>
+        <summary>Can you automate our WhatsApp Business?</summary>
+        <p>Yes. We connect your number to the official WhatsApp Business Platform from Meta, so your assistant can reply to customers, take bookings, share your catalogue and hand chats over to your staff. Messages you send first, such as reminders, use templates approved by WhatsApp, and we set these up for you.</p>
+      </details>
+      <details>
+        <summary>Is our data safe?</summary>
+        <p>Your data stays in your own accounts. We use secure, permission-based connections and only access what each workflow needs.</p>
+      </details>
+      <details>
+        <summary>How long does it take to set up?</summary>
+        <p>A single workflow, like lead capture, is usually ready within a couple of weeks. Larger projects are planned in stages so you see results early.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section id="contact" style="padding-top:0">
+  <div class="container">
+    <div class="cta-box reveal">
+      <div>
+        <span class="eyebrow" style="color:var(--amber)">Let's talk</span>
+        <h2>Ready to stop doing it all by hand?</h2>
+        <p>Book a free 30-minute call. We'll show you which of your daily tasks can run on autopilot, with no obligation.</p>
+      </div>
+      <form class="form" action="#" onsubmit="return false;">
+        <input type="text" placeholder="Your name" aria-label="Your name">
+        <input type="email" placeholder="Business email" aria-label="Business email">
+        <select aria-label="What would you like to automate?">
+          <option>What would you like to automate?</option>
+          <option>Lead capture from emails</option>
+          <option>Invoices &amp; payment tracking</option>
+          <option>WhatsApp Business automation</option>
+          <option>Customer replies</option>
+          <option>Something else</option>
+        </select>
+        <button class="btn" type="submit">Book my free call →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <a href="#" class="logo"><span class="logo-mark"></span>Clearflow AI</a>
+    <span>© 2026 Clearflow AI · hello@clearflow.ai</span>
+  </div>
+</footer>
+
+</body>
+</html>
